@@ -1,0 +1,86 @@
+[
+  {
+    "name": "my-flask-app",
+    "image": "590183744625.dkr.ecr.ap-south-1.amazonaws.com/my-repo:latest",
+    "cpu": 1024,
+    "memory": 3072,
+    "memoryReservation": 1024,
+    "portMappings": [
+      {
+        "name": "my-flask-app-8080-tcp",
+        "containerPort": 8080,
+        "hostPort": 8080,
+        "protocol": "tcp"
+      }
+    ],
+    "essential": true,
+    "environment": [],
+    "mountPoints": [
+      {
+        "sourceVolume": "shared-logs",
+        "containerPath": "/app/logs",
+        "readOnly": false
+      }
+    ],
+    "volumesFrom": [],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/my-flask-app-task",
+        "awslogs-create-group": "true",
+        "awslogs-region": "ap-south-1",
+        "awslogs-stream-prefix": "ecs"
+      },
+      "secretOptions": []
+    },
+    "healthCheck": {
+      "command": [
+        "CMD-SHELL",
+        "curl -f http://localhost:8080/healthz || exit 1"
+      ],
+      "interval": 30,
+      "timeout": 5,
+      "retries": 3,
+      "startPeriod": 10
+    },
+    "systemControls": []
+  },
+  {
+    "name": "promtail",
+    "image": "590183744625.dkr.ecr.ap-south-1.amazonaws.com/promtail:2",
+    "cpu": 1024,
+    "memory": 1024,
+    "memoryReservation": 1024,
+    "portMappings": [],
+    "essential": false,
+    "command": [
+      "-config.file=/etc/promtail/promtail.yml"
+    ],
+    "environment": [
+      {
+        "name": "ECS_ENABLE_CONTAINER_METADATA",
+        "value": "true"
+      }
+    ],
+    "mountPoints": [
+      {
+        "sourceVolume": "shared-logs",
+        "containerPath": "/app/logs",
+        "readOnly": false
+      }
+    ],
+    "volumesFrom": [],
+    "workingDirectory": "/app/",
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/my-flask-app-task",
+        "awslogs-create-group": "true",
+        "awslogs-region": "ap-south-1",
+        "awslogs-stream-prefix": "ecs"
+      },
+      "secretOptions": []
+    },
+    "systemControls": []
+  }
+]
